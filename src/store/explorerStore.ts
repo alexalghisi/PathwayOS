@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { toast } from "sonner";
 import { clonePackets } from "@/lib/caseload";
+import { afterDeskMove, copyDeal, type DeskScore } from "@/lib/desk";
 import { formatToday } from "@/lib/seed";
 import {
   findNode,
@@ -33,7 +34,7 @@ export interface ClickModifiers {
   shiftKey?: boolean;
 }
 
-export type AppScreen = "caseload" | "packet";
+export type AppScreen = "caseload" | "packet" | "desk";
 
 interface ExplorerState {
   screen: AppScreen;
@@ -53,6 +54,11 @@ interface ExplorerState {
   lastClick: { paneId: string; index: number } | null;
 
   moveDestination: string;
+
+  deskMoves: number;
+  deskWon: boolean;
+  deskStreak: number;
+  deskBest: number | null;
 
   setDraggedId: (id: string | null) => void;
   setDropTarget: (target: DropTarget | null) => void;
@@ -92,6 +98,26 @@ interface ExplorerState {
   setScreen: (screen: AppScreen) => void;
   selectAdvisee: (id: string) => void;
   openStudent: (id: string) => void;
+  startDesk: () => void;
+}
+
+function livePackets(
+  screen: AppScreen,
+  packets: Record<string, FileNode[]>,
+  activeStudentId: string,
+  nodes: FileNode[],
+): Record<string, FileNode[]> {
+  if (screen === "desk") return packets;
+  return { ...packets, [activeStudentId]: nodes };
+}
+
+function deskSlice(state: ExplorerState): DeskScore {
+  return {
+    deskMoves: state.deskMoves,
+    deskWon: state.deskWon,
+    deskStreak: state.deskStreak,
+    deskBest: state.deskBest,
+  };
 }
 
 export const useExplorerStore = create<ExplorerState>((set, get) => ({
@@ -110,6 +136,11 @@ export const useExplorerStore = create<ExplorerState>((set, get) => ({
   dialog: null,
   lastClick: null,
   moveDestination: "root",
+
+  deskMoves: 0,
+  deskWon: false,
+  deskStreak: 0,
+  deskBest: null,
 
   setDraggedId: (id) => set({ draggedId: id }),
   setDropTarget: (target) => set({ dropTarget: target }),
@@ -238,7 +269,16 @@ export const useExplorerStore = create<ExplorerState>((set, get) => ({
     const next = new Set(selectedIds);
     for (const id of allowed) next.delete(id);
 
-    set({ nodes: updated, selectedIds: next });
+    const state = get();
+    const desk =
+      state.screen === "desk" ? afterDeskMove(deskSlice(state), updated) : deskSlice(state);
+    const clearedNow = desk.deskWon && !state.deskWon;
+
+    set({ nodes: updated, selectedIds: next, ...desk });
+    if (clearedNow) {
+      toast.success(`Desk clear · ${String(desk.deskMoves)} moves`);
+      return;
+    }
     toast.success(allowed.length > 1 ? `${allowed.length} items moved` : "Item moved");
   },
 
@@ -288,24 +328,57 @@ export const useExplorerStore = create<ExplorerState>((set, get) => ({
     ),
 
   setScreen: (screen) => {
-    const { packets, activeStudentId, nodes } = get();
-    set({ screen, packets: { ...packets, [activeStudentId]: nodes } });
+    if (screen === "desk") {
+      get().startDesk();
+      return;
+    }
+
+    const state = get();
+    const packets = livePackets(state.screen, state.packets, state.activeStudentId, state.nodes);
+    set({
+      screen,
+      packets,
+      nodes: state.screen === "desk" ? packets[state.activeStudentId]! : state.nodes,
+      panes: state.screen === "desk" ? [{ id: "p0", folderId: null }] : state.panes,
+      selectedIds: new Set<string>(),
+      dialog: null,
+    });
   },
 
   selectAdvisee: (id) => set({ focusedAdviseeId: id }),
 
   openStudent: (id) => {
-    const { packets, activeStudentId, nodes } = get();
-    const nextPackets = { ...packets, [activeStudentId]: nodes };
+    const state = get();
+    const packets = livePackets(state.screen, state.packets, state.activeStudentId, state.nodes);
     set({
-      packets: nextPackets,
+      packets,
       activeStudentId: id,
       focusedAdviseeId: id,
       screen: "packet",
-      nodes: nextPackets[id]!,
+      nodes: packets[id]!,
       panes: [{ id: "p0", folderId: null }],
       selectedIds: new Set<string>(),
       dialog: null,
+    });
+  },
+
+  startDesk: () => {
+    const state = get();
+    const packets = livePackets(state.screen, state.packets, state.activeStudentId, state.nodes);
+    const deskStreak = state.screen === "desk" && !state.deskWon ? 0 : state.deskStreak;
+    set({
+      packets,
+      screen: "desk",
+      nodes: copyDeal(),
+      panes: [
+        { id: "p0", folderId: null },
+        { id: "p1", folderId: "1" },
+      ],
+      selectedIds: new Set<string>(),
+      dialog: null,
+      deskMoves: 0,
+      deskWon: false,
+      deskStreak,
     });
   },
 }));

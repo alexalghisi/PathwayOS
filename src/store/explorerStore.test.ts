@@ -26,6 +26,10 @@ function reset() {
     dialog: null,
     lastClick: null,
     moveDestination: "root",
+    deskMoves: 0,
+    deskWon: false,
+    deskStreak: 0,
+    deskBest: null,
   });
 }
 
@@ -293,5 +297,28 @@ describe("openStudent", () => {
     store().setScreen("caseload");
     expect(store().screen).toBe("caseload");
     expect(store().packets["maya"]!.find((item) => item.id === "13")).toBeUndefined();
+  });
+});
+
+describe("startDesk", () => {
+  it("does not write a deal onto Maya’s packet", () => {
+    store().deleteNodes(["13"]);
+    store().startDesk();
+    expect(store().screen).toBe("desk");
+    expect(store().nodes.find((item) => item.id === "13")).toBeDefined();
+    expect(store().packets["maya"]!.find((item) => item.id === "13")).toBeUndefined();
+
+    store().setScreen("packet");
+    expect(store().nodes.find((item) => item.id === "13")).toBeUndefined();
+  });
+
+  it("clears the desk after filing Resume and SAT", () => {
+    store().startDesk();
+    store().moveToFolder(["13"], "1");
+    store().moveToFolder(["16"], "2");
+    expect(store().deskWon).toBe(true);
+    expect(store().deskMoves).toBe(2);
+    expect(store().deskStreak).toBe(1);
+    expect(store().deskBest).toBe(2);
   });
 });

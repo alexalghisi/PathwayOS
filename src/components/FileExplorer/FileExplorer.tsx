@@ -23,6 +23,7 @@ import { NodeIcon } from "./NodeIcon";
 import { Sidebar } from "./Sidebar";
 import { asDropData } from "./dnd";
 import { findAdvisee } from "@/lib/caseload";
+import { looseAtHome } from "@/lib/desk";
 import { findNode, getChildren, isMandatoryFile, partitionMovable } from "@/lib/tree";
 import { useExplorerStore } from "@/store/explorerStore";
 
@@ -46,6 +47,11 @@ export function FileExplorer() {
   const effectiveIds = useExplorerStore((state) => state.effectiveIds);
   const dialog = useExplorerStore((state) => state.dialog);
   const activeStudentId = useExplorerStore((state) => state.activeStudentId);
+  const screen = useExplorerStore((state) => state.screen);
+  const deskMoves = useExplorerStore((state) => state.deskMoves);
+  const deskWon = useExplorerStore((state) => state.deskWon);
+  const deskStreak = useExplorerStore((state) => state.deskStreak);
+  const deskBest = useExplorerStore((state) => state.deskBest);
 
   const sensors = useSensors(
     // The 8px threshold keeps plain clicks (select, open menus) working while
@@ -58,6 +64,7 @@ export function FileExplorer() {
   const draggedCount = draggedId === null ? 0 : effectiveIds(draggedId).length;
   const requiredCount = nodes.filter(isMandatoryFile).length;
   const studentName = findAdvisee(activeStudentId).name;
+  const looseCount = looseAtHome(nodes).length;
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -247,11 +254,25 @@ export function FileExplorer() {
       </div>
 
       <footer className="flex shrink-0 items-center justify-between border-t border-black/5 bg-titlebar px-3 py-1 text-[11px] text-muted-foreground">
-        <span>
-          {studentName} · {nodes.length} items
-          {requiredCount > 0 ? ` · ${String(requiredCount)} required` : ""}
-        </span>
-        <span>Drag into a school packet · Required documents stay put</span>
+        {screen === "desk" ? (
+          <>
+            <span data-testid="desk-status">
+              {deskWon
+                ? `Desk clear · ${String(deskMoves)} moves · streak ${String(deskStreak)}`
+                : `Desk · ${String(looseCount)} left · ${String(deskMoves)} moves`}
+              {deskBest !== null ? ` · best ${String(deskBest)}` : ""}
+            </span>
+            <span>File loose documents into a school · required stay put · no timer</span>
+          </>
+        ) : (
+          <>
+            <span>
+              {studentName} · {nodes.length} items
+              {requiredCount > 0 ? ` · ${String(requiredCount)} required` : ""}
+            </span>
+            <span>Drag into a school packet · Required documents stay put</span>
+          </>
+        )}
       </footer>
 
       <ExplorerDialogs />

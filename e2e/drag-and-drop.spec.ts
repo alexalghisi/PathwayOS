@@ -182,3 +182,18 @@ test("opens Jordan’s packet without the required transcript", async ({ page })
   await expect(page.getByTestId("row-file-13")).toBeVisible();
   await expect(page.getByTestId("row-file-7")).toHaveCount(0);
 });
+
+test("shows author contact on the desktop", async ({ page }) => {
+  await expect(page.getByTestId("author-credit")).toContainText("Alghisi Alessandro Paolo");
+  await expect(page.getByTestId("author-credit")).toContainText("github.com/alexalghisi");
+});
+
+test("clears a desk deal by filing loose files", async ({ page }) => {
+  await page.getByTestId("nav-desk").click();
+  await expect(page.getByTestId("desk-status")).toContainText("2 left");
+
+  await dragOnto(page, page.getByTestId("row-file-13"), page.getByTestId("row-folder-1"));
+  await dragOnto(page, page.getByTestId("row-file-16"), page.getByTestId("row-folder-2"));
+
+  await expect(page.getByTestId("desk-status")).toContainText("Desk clear");
+});

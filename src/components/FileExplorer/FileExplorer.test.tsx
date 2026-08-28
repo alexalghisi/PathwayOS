@@ -27,6 +27,10 @@ beforeEach(() => {
     dialog: null,
     lastClick: null,
     moveDestination: "root",
+    deskMoves: 0,
+    deskWon: false,
+    deskStreak: 0,
+    deskBest: null,
   });
 });
 
@@ -96,6 +100,24 @@ describe("FileExplorer", () => {
     await user.click(screen.getByTestId("button-add-pane"));
 
     expect(useExplorerStore.getState().panes).toHaveLength(2);
+  });
+
+  it("shows author contact under the window", () => {
+    render(<App />);
+    const credit = screen.getByTestId("author-credit");
+    expect(credit).toHaveTextContent("Alghisi Alessandro Paolo");
+    expect(credit).toHaveTextContent("alessandro@onlineparentingprograms.com");
+  });
+
+  it("opens a desk deal from the toolbar", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByTestId("nav-desk"));
+
+    expect(useExplorerStore.getState().screen).toBe("desk");
+    expect(screen.getByTestId("desk-status")).toHaveTextContent("2 left");
+    expect(screen.getByTestId("button-new-deal")).toBeInTheDocument();
   });
 
   it("opens a student packet from the caseload", async () => {

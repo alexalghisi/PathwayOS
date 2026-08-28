@@ -67,6 +67,7 @@ export function WindowToolbar() {
   const addPane = useExplorerStore((state) => state.addPane);
   const screen = useExplorerStore((state) => state.screen);
   const setScreen = useExplorerStore((state) => state.setScreen);
+  const startDesk = useExplorerStore((state) => state.startDesk);
 
   return (
     <header className="flex shrink-0 items-center gap-3 border-b border-black/5 bg-titlebar px-3 py-2">
@@ -97,7 +98,29 @@ export function WindowToolbar() {
         >
           Packet
         </Button>
-        {screen === "packet" && (
+        <Button
+          variant={screen === "desk" ? "default" : "outline"}
+          size="sm"
+          className="h-7 rounded-md px-2 text-[12px]"
+          onClick={() => {
+            if (screen !== "desk") startDesk();
+          }}
+          data-testid="nav-desk"
+        >
+          Desk
+        </Button>
+        {screen === "desk" && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-7 rounded-md px-2 text-[12px]"
+            onClick={startDesk}
+            data-testid="button-new-deal"
+          >
+            New deal
+          </Button>
+        )}
+        {(screen === "packet" || screen === "desk") && (
           <Button
             variant="outline"
             size="sm"
