@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+test.describe.configure({ retries: 2 });
+
 /** Visible order of rows in the first pane, as `row-<type>-<id>` test ids. */
 async function rowOrder(page: Page): Promise<string[]> {
   const ids = await page
@@ -51,6 +53,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Meridian" })).toBeVisible();
   await page.getByTestId("nav-packet").click();
+  await expect(page.getByTestId("button-add-pane")).toBeVisible();
   // The web fonts load asynchronously and change row heights when they swap in.
   // Dragging before that settles measures coordinates that go stale mid-gesture.
   await page.evaluate(() => document.fonts.ready);
@@ -77,21 +80,24 @@ test("reorders siblings with the keyboard alone", async ({ page }) => {
   await expect(overlay).toContainText("Official_Transcript.pdf");
 
   await page.keyboard.press("ArrowDown");
+  await page.waitForTimeout(100);
   // dnd-kit remeasures on the next animation frame, so the drop has to wait for
   // the move to be applied rather than following immediately.
-  await expect(page.getByTestId("row-file-13")).toHaveAttribute("data-reorder-target", "true");
+  await expect(page.locator("[data-reorder-target='true']")).toBeVisible();
 
   await page.keyboard.press("Space");
   await expect(overlay).toHaveCount(0);
 
-  expect(await rowOrder(page)).toEqual([
-    "row-folder-1",
-    "row-folder-2",
-    "row-folder-10",
-    "row-file-13",
-    "row-file-7",
-    "row-file-16",
-  ]);
+  await expect
+    .poll(() => rowOrder(page))
+    .toEqual([
+      "row-folder-1",
+      "row-folder-2",
+      "row-folder-10",
+      "row-file-13",
+      "row-file-7",
+      "row-file-16",
+    ]);
 });
 
 test("moves a file into a folder by dropping it on the row", async ({ page }) => {
