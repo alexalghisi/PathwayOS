@@ -65,6 +65,8 @@ export function PaneHeader({ pane, canClose }: PaneHeaderProps) {
 
 export function WindowToolbar() {
   const addPane = useExplorerStore((state) => state.addPane);
+  const screen = useExplorerStore((state) => state.screen);
+  const setScreen = useExplorerStore((state) => state.setScreen);
 
   return (
     <header className="flex shrink-0 items-center gap-3 border-b border-black/5 bg-titlebar px-3 py-2">
@@ -74,18 +76,40 @@ export function WindowToolbar() {
         <span className="h-3 w-3 rounded-full bg-[#28C840] ring-1 ring-black/10" />
       </div>
       <h1 className="flex-1 text-center text-[13px] font-semibold tracking-tight text-foreground/80">
-        PathwayOS
+        Meridian
       </h1>
-      <Button
-        variant="outline"
-        size="sm"
-        className="h-7 rounded-md px-2 text-[12px]"
-        onClick={addPane}
-        data-testid="button-add-pane"
-      >
-        <PanelRight className="h-3.5 w-3.5" />
-        Open pane
-      </Button>
+      <div className="flex items-center gap-1">
+        <Button
+          variant={screen === "caseload" ? "default" : "outline"}
+          size="sm"
+          className="h-7 rounded-md px-2 text-[12px]"
+          onClick={() => setScreen("caseload")}
+          data-testid="nav-caseload"
+        >
+          Caseload
+        </Button>
+        <Button
+          variant={screen === "packet" ? "default" : "outline"}
+          size="sm"
+          className="h-7 rounded-md px-2 text-[12px]"
+          onClick={() => setScreen("packet")}
+          data-testid="nav-packet"
+        >
+          Packet
+        </Button>
+        {screen === "packet" && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-7 rounded-md px-2 text-[12px]"
+            onClick={addPane}
+            data-testid="button-add-pane"
+          >
+            <PanelRight className="h-3.5 w-3.5" />
+            Open pane
+          </Button>
+        )}
+      </div>
     </header>
   );
 }

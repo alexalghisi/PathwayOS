@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useExplorerStore } from "./explorerStore";
+import { clonePackets } from "@/lib/caseload";
 import { getChildren } from "@/lib/tree";
 import { SEED_NODES } from "@/lib/seed";
 import type { FileNode } from "@/types";
@@ -12,6 +13,10 @@ const { toast } = await import("sonner");
 
 function reset() {
   useExplorerStore.setState({
+    screen: "packet",
+    activeStudentId: "maya",
+    focusedAdviseeId: "maya",
+    packets: clonePackets(),
     nodes: SEED_NODES,
     panes: [{ id: "p0", folderId: null }],
     selectedIds: new Set<string>(),
@@ -264,5 +269,29 @@ describe("panes", () => {
     store().openFolder("p0", "1");
     expect(store().selectedIds.size).toBe(0);
     expect(store().panes[0]?.folderId).toBe("1");
+  });
+});
+
+describe("openStudent", () => {
+  it("loads Jordan’s packet without the required transcript", () => {
+    store().openStudent("jordan");
+    expect(store().screen).toBe("packet");
+    expect(store().nodes.find((item) => item.id === "7")).toBeUndefined();
+    expect(store().nodes.find((item) => item.id === "14")).toBeDefined();
+  });
+
+  it("keeps Maya’s packet edits after visiting another student", () => {
+    store().deleteNodes(["13"]);
+    store().openStudent("jordan");
+    store().openStudent("maya");
+    expect(store().nodes.find((item) => item.id === "13")).toBeUndefined();
+    expect(store().nodes.find((item) => item.id === "7")).toBeDefined();
+  });
+
+  it("writes the open packet back when returning to the caseload", () => {
+    store().deleteNodes(["13"]);
+    store().setScreen("caseload");
+    expect(store().screen).toBe("caseload");
+    expect(store().packets["maya"]!.find((item) => item.id === "13")).toBeUndefined();
   });
 });

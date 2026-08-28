@@ -1,27 +1,41 @@
-# PathwayOS
+# Meridian
 
-Mac-like application packets for college and career planning. Drag files into a
-school, keep required documents locked, and see why each school matched.
+Counselor caseload for college and career readiness. See who is blocked, why a
+school fits, and keep required documents in the packet.
+
+Built as a senior sample for a SchooLinks-shaped product: districts need
+**caseload triage**, **explainable recommendations**, and **application tracking**
+— not another chatbot.
 
 **React 19 · TypeScript (strict) · Vite 8 · Tailwind CSS 4 · dnd-kit · Zustand ·
 Vitest · Playwright**
 
-![Dragging Resume into Stanford while the required transcript stays in Home](docs/demo.gif)
+![Caseload triage, then dragging Resume into Stanford while the required transcript stays put](docs/demo.gif)
 
-Required files cannot be deleted or moved out of their folder. Open a second
-pane and drag a resume into a school packet.
+Incomplete packets sort first. Double-click a student to open their Finder-like
+packet. Required files cannot be deleted or moved out of their folder.
 
-![Two panes: Home on the left, a Stanford packet on the right](docs/screenshot.png)
+![Maya’s packet in dual panes: required transcript stays at Home, Stanford is open on the right](docs/screenshot.png)
 
 ---
 
-## Why this repo was empty
+## Why this exists (SchooLinks)
 
-The GitHub repo was created on 13 Aug 2026 with a description, and a local
-clone was made the next day. A commit message was drafted
-(`initialize PathwayOS with foundation, recommendation engine and documentation`)
-but **no files were ever staged or pushed**. GitHub stayed at size 0. This
-branch puts the intended foundation on GitHub.
+[SchooLinks](https://www.schoolinks.com/) is the K–12 college and career
+readiness platform counselors actually use: caseloads, course planning,
+applications, work-based learning, and AI that drafts work staff still approve.
+
+Meridian is a **thin, honest slice** of that job:
+
+| SchooLinks need                    | What Meridian shows                                      |
+| ---------------------------------- | -------------------------------------------------------- |
+| Who needs attention before you ask | Caseload sorted by missing required documents            |
+| Why this college                   | Fit % with a reason string, not a black box              |
+| Application tracking               | Dual-pane packets, drag to file, required docs stay put  |
+| AI that stays in the workflow      | Deterministic next actions (no extra model, no new deps) |
+
+The GitHub repo is still `PathwayOS`. The product name on the window is
+**Meridian**.
 
 ---
 
@@ -32,9 +46,7 @@ branch puts the intended foundation on GitHub.
 Senior Software Engineer · Cluj-Napoca, Romania
 
 **Twice a Google Software Engineering Intern** — Chrome (Kitchener / Waterloo)
-and Logs (Mountain View). At Chrome I shipped pinch-to-zoom for the PDF plugin
-into Chromium
-([codereview.chromium.org/1881603002](https://codereview.chromium.org/1881603002)).
+and Logs (Mountain View).
 
 |          |                                                                    |
 | -------- | ------------------------------------------------------------------ |
@@ -43,17 +55,6 @@ into Chromium
 | Location | Cluj-Napoca, Romania · open to remote / EU / US-friendly timezones |
 
 ---
-
-## Features
-
-| Feature                  | Notes                                                           |
-| ------------------------ | --------------------------------------------------------------- |
-| Finder-like window       | Traffic lights, matches sidebar, compact list rows              |
-| School matches           | Pure ranking function with explainable reasons, not a black box |
-| Required documents       | Cannot be deleted or moved out of their folder                  |
-| Dual panes               | Drag a resume from Home into Stanford while Recs stays open     |
-| Keyboard drag and drop   | Space to lift, arrows to move, Space to drop, Escape to cancel  |
-| Create / rename / delete | Validated with React Hook Form and Zod                          |
 
 ## Getting started
 
@@ -64,7 +65,8 @@ npm install
 npm run dev          # http://localhost:5174
 ```
 
-### Everything the CI runs
+Open the Mac window. **Caseload** is the home screen. **Packet** is the
+drag-and-drop explorer.
 
 ```bash
 npm run typecheck
@@ -75,33 +77,28 @@ npm run e2e
 npm run build
 ```
 
-Before the first `npm run e2e`:
-
-```bash
-npx playwright install chromium
-```
+---
 
 ## Architecture
 
+Same split as the packet explorer this branch already had. New code is pure
+caseload ranking that **reuses** `lib/tree.ts` (required files) and
+`lib/recommend.ts` (fit scores). Switching students writes the open packet
+back into `packets` so edits survive. The sidebar **Meeting brief** is a
+deterministic draft (SchooLinks Sage’s job) with no extra model.
+
 ```
 src/
-├── lib/recommend.ts     Pure school ranking + reasons (no React)
-├── lib/tree.ts          Move, reorder, delete, cycle and required-file rules
-├── store/               Zustand: packets, selection, dialogs
-├── components/FileExplorer/  dnd-kit panes, rows, Mac window chrome
-└── types.ts
+├── lib/caseload.ts      Advisees, missing required ids, next actions
+├── lib/recommend.ts     Explainable school ranking
+├── lib/tree.ts          Move / delete / cycle / mandatory rules
+├── store/               Zustand: screen, focused advisee, packet tree
+└── components/FileExplorer/
+    ├── CaseloadBoard.tsx
+    └── (existing dnd-kit panes and rows)
 ```
 
-`lib/recommend.ts` and `lib/tree.ts` know nothing about the UI. Illegal moves
-are rejected in the tree layer, then the store toasts. Required files are a
-`mandatory` flag on `FileNode`.
-
-```ts
-export type DropData =
-  | { kind: "row"; node: FileNode; paneId: string }
-  | { kind: "crumb"; folderId: string | null; paneId: string }
-  | { kind: "pane"; folderId: string | null; paneId: string };
-```
+No new npm dependencies. Illegal packet moves still die in `partitionMovable`.
 
 ## License
 

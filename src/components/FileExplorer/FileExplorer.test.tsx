@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FileExplorer } from "./FileExplorer";
+import App from "@/App";
+import { clonePackets } from "@/lib/caseload";
 import { useExplorerStore } from "@/store/explorerStore";
 import { SEED_NODES } from "@/lib/seed";
 
@@ -12,6 +14,10 @@ vi.mock("sonner", () => ({
 
 beforeEach(() => {
   useExplorerStore.setState({
+    screen: "packet",
+    activeStudentId: "maya",
+    focusedAdviseeId: "maya",
+    packets: clonePackets(),
     nodes: SEED_NODES,
     panes: [{ id: "p0", folderId: null }],
     selectedIds: new Set<string>(),
@@ -84,11 +90,24 @@ describe("FileExplorer", () => {
 
   it("opens a second pane", async () => {
     const user = userEvent.setup();
-    render(<FileExplorer />);
+    render(<App />);
 
+    await user.click(screen.getByTestId("nav-packet"));
     await user.click(screen.getByTestId("button-add-pane"));
 
     expect(useExplorerStore.getState().panes).toHaveLength(2);
+  });
+
+  it("opens a student packet from the caseload", async () => {
+    const user = userEvent.setup();
+    useExplorerStore.setState({ screen: "caseload", focusedAdviseeId: "jordan" });
+    render(<App />);
+
+    expect(screen.getByTestId("caseload-row-jordan")).toBeInTheDocument();
+    expect(screen.getByText(/1 required item missing/)).toBeInTheDocument();
+    await user.dblClick(screen.getByTestId("caseload-row-maya"));
+
+    expect(screen.getByTestId("row-file-7")).toHaveTextContent("Official_Transcript.pdf");
   });
 
   it("deletes a selected file from the keyboard", async () => {

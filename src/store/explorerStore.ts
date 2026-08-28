@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { toast } from "sonner";
-import { SEED_NODES, formatToday } from "@/lib/seed";
+import { clonePackets } from "@/lib/caseload";
+import { formatToday } from "@/lib/seed";
 import {
   findNode,
   getChildren,
@@ -32,7 +33,13 @@ export interface ClickModifiers {
   shiftKey?: boolean;
 }
 
+export type AppScreen = "caseload" | "packet";
+
 interface ExplorerState {
+  screen: AppScreen;
+  activeStudentId: string;
+  focusedAdviseeId: string;
+  packets: Record<string, FileNode[]>;
   nodes: FileNode[];
   panes: Pane[];
   selectedIds: Set<string>;
@@ -82,10 +89,17 @@ interface ExplorerState {
   openFolder: (paneId: string, folderId: string | null) => void;
   addPane: () => void;
   removePane: (paneId: string) => void;
+  setScreen: (screen: AppScreen) => void;
+  selectAdvisee: (id: string) => void;
+  openStudent: (id: string) => void;
 }
 
 export const useExplorerStore = create<ExplorerState>((set, get) => ({
-  nodes: SEED_NODES,
+  screen: "caseload",
+  activeStudentId: "maya",
+  focusedAdviseeId: "jordan",
+  packets: clonePackets(),
+  nodes: clonePackets()["maya"]!,
   panes: [{ id: "p0", folderId: null }],
   selectedIds: new Set<string>(),
 
@@ -272,6 +286,28 @@ export const useExplorerStore = create<ExplorerState>((set, get) => ({
     set((state) =>
       state.panes.length <= 1 ? state : { panes: state.panes.filter((pane) => pane.id !== paneId) },
     ),
+
+  setScreen: (screen) => {
+    const { packets, activeStudentId, nodes } = get();
+    set({ screen, packets: { ...packets, [activeStudentId]: nodes } });
+  },
+
+  selectAdvisee: (id) => set({ focusedAdviseeId: id }),
+
+  openStudent: (id) => {
+    const { packets, activeStudentId, nodes } = get();
+    const nextPackets = { ...packets, [activeStudentId]: nodes };
+    set({
+      packets: nextPackets,
+      activeStudentId: id,
+      focusedAdviseeId: id,
+      screen: "packet",
+      nodes: nextPackets[id]!,
+      panes: [{ id: "p0", folderId: null }],
+      selectedIds: new Set<string>(),
+      dialog: null,
+    });
+  },
 }));
 
 /** Selector helpers kept outside the store so they stay pure and reusable. */

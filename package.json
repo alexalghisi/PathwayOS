@@ -1,9 +1,9 @@
 {
-  "name": "pathwayos",
+  "name": "meridian",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Mac-like college application packets with accessible drag and drop, required documents, and explainable school matches",
+  "description": "Counselor caseload, explainable college fit, and Mac-like application packets with required documents",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

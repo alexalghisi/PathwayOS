@@ -20,9 +20,9 @@ import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { ExplorerPane } from "./ExplorerPane";
 import { ExplorerDialogs } from "./ExplorerDialogs";
 import { NodeIcon } from "./NodeIcon";
-import { WindowToolbar } from "./PaneHeader";
 import { Sidebar } from "./Sidebar";
 import { asDropData } from "./dnd";
+import { findAdvisee } from "@/lib/caseload";
 import { findNode, getChildren, isMandatoryFile, partitionMovable } from "@/lib/tree";
 import { useExplorerStore } from "@/store/explorerStore";
 
@@ -45,6 +45,7 @@ export function FileExplorer() {
   const deleteNodes = useExplorerStore((state) => state.deleteNodes);
   const effectiveIds = useExplorerStore((state) => state.effectiveIds);
   const dialog = useExplorerStore((state) => state.dialog);
+  const activeStudentId = useExplorerStore((state) => state.activeStudentId);
 
   const sensors = useSensors(
     // The 8px threshold keeps plain clicks (select, open menus) working while
@@ -56,6 +57,7 @@ export function FileExplorer() {
   const draggedNode = draggedId === null ? undefined : findNode(nodes, draggedId);
   const draggedCount = draggedId === null ? 0 : effectiveIds(draggedId).length;
   const requiredCount = nodes.filter(isMandatoryFile).length;
+  const studentName = findAdvisee(activeStudentId).name;
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -188,8 +190,6 @@ export function FileExplorer() {
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-card">
-      <WindowToolbar />
-
       <div className="flex min-h-0 flex-1">
         {firstPaneId !== undefined && <Sidebar paneId={firstPaneId} />}
 
@@ -248,7 +248,7 @@ export function FileExplorer() {
 
       <footer className="flex shrink-0 items-center justify-between border-t border-black/5 bg-titlebar px-3 py-1 text-[11px] text-muted-foreground">
         <span>
-          {nodes.length} items
+          {studentName} · {nodes.length} items
           {requiredCount > 0 ? ` · ${String(requiredCount)} required` : ""}
         </span>
         <span>Drag into a school packet · Required documents stay put</span>

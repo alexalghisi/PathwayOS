@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { GraduationCap, Home } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { DEMO_PROFILE, rankSchools } from "@/lib/recommend";
+import { findAdvisee } from "@/lib/caseload";
+import { rankSchools } from "@/lib/recommend";
 import { useExplorerStore } from "@/store/explorerStore";
 
 interface SidebarProps {
@@ -11,9 +12,10 @@ interface SidebarProps {
 export function Sidebar({ paneId }: SidebarProps) {
   const panes = useExplorerStore((state) => state.panes);
   const openFolder = useExplorerStore((state) => state.openFolder);
+  const activeStudentId = useExplorerStore((state) => state.activeStudentId);
 
   const currentId = panes.find((pane) => pane.id === paneId)?.folderId ?? null;
-  const ranked = rankSchools(DEMO_PROFILE);
+  const ranked = rankSchools(findAdvisee(activeStudentId).profile);
 
   return (
     <nav

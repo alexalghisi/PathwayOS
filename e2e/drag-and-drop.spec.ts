@@ -49,7 +49,8 @@ async function dragOnto(page: Page, source: Locator, target: Locator) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "PathwayOS" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Meridian" })).toBeVisible();
+  await page.getByTestId("nav-packet").click();
   // The web fonts load asynchronously and change row heights when they swap in.
   // Dragging before that settles measures coordinates that go stale mid-gesture.
   await page.evaluate(() => document.fonts.ready);
@@ -155,4 +156,23 @@ test("refuses to delete a required file from the keyboard", async ({ page }) => 
   await page.keyboard.press("Backspace");
 
   await expect(page.getByTestId("row-file-7")).toBeVisible();
+});
+
+test("lists incomplete packets first on the caseload", async ({ page }) => {
+  await page.getByTestId("nav-caseload").click();
+
+  await expect(page.locator("[data-testid^='caseload-row-']").first()).toHaveAttribute(
+    "data-testid",
+    "caseload-row-jordan",
+  );
+  await expect(page.getByText(/Jordan Hale · grade 12 · 1 required item missing/)).toBeVisible();
+});
+
+test("opens Jordan’s packet without the required transcript", async ({ page }) => {
+  await page.getByTestId("nav-caseload").click();
+  await page.getByTestId("caseload-row-jordan").dblclick();
+
+  await expect(page.getByTestId("button-add-pane")).toBeVisible();
+  await expect(page.getByTestId("row-file-13")).toBeVisible();
+  await expect(page.getByTestId("row-file-7")).toHaveCount(0);
 });

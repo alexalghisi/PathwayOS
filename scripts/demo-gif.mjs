@@ -115,7 +115,7 @@ const page = await browser.newPage({
 });
 
 await page.goto("http://localhost:5174/");
-await page.getByTestId("row-file-7").waitFor();
+await page.getByTestId("caseload-row-jordan").waitFor();
 await installPointer(page);
 await page.evaluate(() => document.fonts.ready);
 await page.mouse.move(640, 320);
@@ -123,6 +123,10 @@ await page.waitForTimeout(250);
 
 const frames = [];
 
+await hold(page, frames, 4);
+
+await page.getByTestId("caseload-row-maya").dblclick();
+await page.getByTestId("row-file-7").waitFor();
 await hold(page, frames, 4);
 
 await page.getByTestId("button-add-pane").click();
