@@ -106,7 +106,7 @@ describe("FileExplorer", () => {
     render(<App />);
     const credit = screen.getByTestId("author-credit");
     expect(credit).toHaveTextContent("Alessandro Alghisi");
-    expect(credit).toHaveTextContent("alessandro@onlineparentingprograms.com");
+    expect(credit).toHaveTextContent("alexalghisi@gmail.com");
   });
 
   it("opens a desk deal from the toolbar", async () => {

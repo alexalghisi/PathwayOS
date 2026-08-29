@@ -1,11 +1,12 @@
 # Meridian
 
-Counselor caseload for college and career readiness. See who is blocked, why a
-school fits, and keep required documents in the packet.
+Caseload operations for college and career counseling: who is blocked, why a
+school fits, and whether the application packet still contains its required
+documents.
 
-Built as a senior sample for a SchooLinks-shaped product: districts need
-**caseload triage**, **explainable recommendations**, and **application tracking**
-— not another chatbot.
+Built as a senior sample of a SchooLinks-shaped product. Districts need
+**triage**, **explainable recommendations**, and **packet integrity** — not
+another chatbot.
 
 **React 19 · TypeScript (strict) · Vite 8 · Tailwind CSS 4 · dnd-kit · Zustand ·
 Vitest · Playwright**
@@ -53,11 +54,11 @@ and Logs (Mountain View).
 | -------- | --------------------------------------------------------------------------------------- |
 | GitHub   | [github.com/alexalghisi](https://github.com/alexalghisi)                                |
 | LinkedIn | [linkedin.com/in/alghisi](https://www.linkedin.com/in/alghisi)                          |
-| Email    | [alessandro@onlineparentingprograms.com](mailto:alessandro@onlineparentingprograms.com) |
+| Email    | [alexalghisi@gmail.com](mailto:alexalghisi@gmail.com)                                   |
 | Location | Cluj-Napoca, Romania · open to remote / EU / US-friendly timezones                      |
 
 **Hiring?** Open an issue, message me on LinkedIn, or email
-[alessandro@onlineparentingprograms.com](mailto:alessandro@onlineparentingprograms.com).
+[alexalghisi@gmail.com](mailto:alexalghisi@gmail.com).
 I am open to strong full-time and contract roles.
 
 ---

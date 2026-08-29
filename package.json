@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Counselor caseload, explainable college fit, and Mac-like application packets with required documents",
+  "description": "Counselor caseload, explainable college fit, and application packets whose required documents cannot leave the folder.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
