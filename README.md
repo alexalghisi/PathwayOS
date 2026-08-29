@@ -42,7 +42,7 @@ The GitHub repo is still `PathwayOS`. The product name on the window is
 
 ## Author
 
-### Alghisi Alessandro Paolo
+### Alessandro Alghisi
 
 Senior Software Engineer · Cluj-Napoca, Romania
 
@@ -114,4 +114,4 @@ No new npm dependencies. Illegal packet moves still die in `partitionMovable`.
 
 ## License
 
-MIT · © Alghisi Alessandro Paolo
+MIT · © Alessandro Alghisi

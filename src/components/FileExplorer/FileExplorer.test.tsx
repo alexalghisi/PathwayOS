@@ -105,7 +105,7 @@ describe("FileExplorer", () => {
   it("shows author contact under the window", () => {
     render(<App />);
     const credit = screen.getByTestId("author-credit");
-    expect(credit).toHaveTextContent("Alghisi Alessandro Paolo");
+    expect(credit).toHaveTextContent("Alessandro Alghisi");
     expect(credit).toHaveTextContent("alessandro@onlineparentingprograms.com");
   });
 

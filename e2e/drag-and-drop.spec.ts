@@ -184,7 +184,7 @@ test("opens Jordan’s packet without the required transcript", async ({ page })
 });
 
 test("shows author contact on the desktop", async ({ page }) => {
-  await expect(page.getByTestId("author-credit")).toContainText("Alghisi Alessandro Paolo");
+  await expect(page.getByTestId("author-credit")).toContainText("Alessandro Alghisi");
   await expect(page.getByTestId("author-credit")).toContainText("github.com/alexalghisi");
 });
 
